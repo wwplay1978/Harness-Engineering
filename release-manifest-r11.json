@@ -1,0 +1,10 @@
+[
+  {
+    "path": "templates/tools/pre-merge-check.mjs",
+    "sha256": "fe8438233c1d2419a8b9b01632f349b54004478fa4bffc2c48530e09a721dd48"
+  },
+  {
+    "path": "docs/20-autonomous-merge.md",
+    "sha256": "2cb3093fd8fdee0799641c981bd56e3a190527e2a9c9387304aed8522adf9c3f"
+  }
+]

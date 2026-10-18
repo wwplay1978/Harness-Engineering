@@ -47,7 +47,7 @@
    - `git diff main...feat/<slug> -- docs/specs/ docs/tickets/` 为空（spec/tickets 未被票内偷改）；
    - 本单时间窗 main 直提白名单逐条对照（chore: archive* / docs: spec* / docs: agents* 三类 + 第四类 authorization 尾注）——**时间窗锚点（r3 定义）：自上一 merge commit（`git log --merges -1 --format=%H`）以来的 main 直提**；
    - 合并对象唯一：--no-ff、只合 feat/<slug> 一个分支；
-   - 依赖链：上游 ticket 已在 main——**软门 + 机器辅助**（r5 收紧，防执行者-受益者同体自证）：pre-merge 脚本对 tickets 声明的上游做两项机器检查——上游 `feat/<upstream>` 分支已不存在（合并即删的惯例）**或** `git merge-base --is-ancestor <上游合并基> main` 判定已入 main；无法机器判定的自由文本部分才由 main agent 判定并记入 premerge 工件；tickets 依赖字段结构化后升硬门。
+   - 依赖链：上游 ticket 已在 main——**软门 + 机器辅助**（r5 收紧，防执行者-受益者同体自证）：pre-merge 脚本对 tickets 声明的上游做两项机器检查——上游 `feat/<upstream>` 分支已不存在（合并即删的惯例）**或** `git merge-base --is-ancestor <上游合并基> main` 判定已入 main；无法机器判定的自由文本部分才由 main agent 判定并记入 premerge 工件；tickets 依赖字段结构化后升硬门。**判定执行语义 fail-closed 明文化（2026-10-17，AITrader2 门 D 双向误判事故收口）**：机器检查必须区分『检查结果=未合并』与『检查本身执行失败』——`merge-base --is-ancestor` exit 0=已入 main、exit 1=未入 main；exit>1、signal、spawn error、无法取得确定退出状态，或其他机器检查执行错误（含分支存在性检查失败），一律门 D **fail-closed 为 FAIL**，不得降格为自由文本软门或 PASS；软门只适用于无法机器判定的依赖自由文本/解析面，不适用于 Git 命令运行错误；多上游逐个独立判定，未合并名单与运行错误名单并存时同时披露。
    - **auto-push 双保险（r9，2026-09-15，§4 落地）**：项目配置 `auto_push_remote` 缺省=不自动 push；配置时解析其 remote 名/URL，对照脚本内置公开仓禁止列表（Harness-Engineering 发布仓等）——命中即门 P 红（合并前拦截，防合并后 auto-push 撞永久人闸）。
 5. attempt 计数未超限（单角色 >4 转人工——既有 OPT-2 规则保留，自治链同样受辖）。
 6. **gates 证据落盘与复核（r7 新增）**：pre-merge 断言输出落盘 `docs/reviews/<slug>-premerge.log`，auto-merge commit message 引用该工件；**archiver 归档 SOP 复核**"premerge 工件在档且 PASS、与 auto-merge 痕迹一一对应"，不一致=流程事故——防 main agent 跳过脚本直 merge 的"自述绿"（执行者与受益者同一主体的制衡）。
@@ -96,6 +96,7 @@
 | A8 | templates/AGENTS-template.md（流水线第 1 步后增 1b 步：方案红队门 + spec-redteam 定级）+ templates/agents/red-teamer.md（两段职责：方案门/合并门）+ templates/agents/planner.md（定级与修订循环） | **并入 T1 的 v3 模板重写一次带上**（宪法与角色同版替换、零额外升级成本——19 §6 升级手册无须改步） |
 | A9 | templates/tools/pre-merge-check.mjs | **副作用面收口（r8，2026-09-15）**：落盘改条件副作用（活合并场景才写，门 A–D 判定逻辑不变）+ `--no-log` 旗标 + 启动防御（路径/slug 校验）——消费方已归档证据三度被诊断性运行覆写的事故根因收口 |
 | A10 | templates/tools/pre-merge-check.mjs | **§4 URL 禁止列表落地（r9，2026-09-15）**：新增门 P auto-push 双保险——`auto_push_remote` 缺省=不自动 push；配置时解析 remote URL 对照内置公开仓禁止列表，命中即红 |
+| A11 | templates/tools/pre-merge-check.mjs + docs/20 §3-4（本行） | **门 D 判定执行语义 fail-closed（2026-10-17，premerge-gate-d-ancestor-status-fix）**：判定面统一 spawnSync 三态非抛出接口（branch-list：0=成功依 stdout 判存在、任何非零/null/signal/error=运行错误；merge-base：0=已入 main、1=未入 main、其余=运行错误），逐上游独立判定，未合并名单与运行错误名单并存时同时披露；git 运行错误一律门 D FAIL，不得降格软门 PASS（AITrader2 门 D 双向误判事故收口；软门边界收缩至解析面=§3-4 依赖链子弹） |
 
 ## 8. 验收标准
 

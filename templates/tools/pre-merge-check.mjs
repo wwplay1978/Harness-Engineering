@@ -8,6 +8,8 @@
 //      （chore: archive* / docs: spec* / docs: agents* / 尾注 committed on user authorization）
 //   C. 分支唯一且未合并：feat/<slug> 存在、HEAD ≠ main、尚未在 main（--no-ff 单分支语义）
 //   D. 上游依赖机器辅助：ticket 文件声明的依赖 slug——其 feat 分支已删（合并惯例）或已入 main
+//      （解析软门/判定面物理分离：软门 catch 只含 ticket 解析；判定面 spawnSync 三态+stderr 告警检查
+//      fail-closed——git 运行错误或 ref 状态不可靠（如 broken ref）=门红，不得降格软门 PASS）
 //   P. auto-push 双保险（spec 20 §4）：项目配置 auto_push_remote 缺省=不自动 push；配置时解析
 //      其 remote URL 对照内置公开仓禁止列表——命中即红（公开仓/发布流程永不自动 push）
 //   E. 输出落盘 docs/reviews/<slug>-premerge.log（archiver 归档复核的依据，spec 20 §3-6）
@@ -16,7 +18,7 @@
 //        判定仅 stdout（防诊断性运行覆写 git 内已归档证据）；--no-log 任何场景零写盘；
 //        项目根不存在/非 git 仓直接 exit 2（防手误路径就地建目录）。
 // 注意：本脚本只做判定，不执行合并、不 push——push 白名单见项目配置 auto_push_remote（无键=不自动 push）。
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -76,22 +78,50 @@ try {
   gate('C 分支唯一未合并', live, br === '' ? `feat/${slug} 不存在` : merged !== '' ? '已在 main（重复合并）' : '在位且未合并');
 } catch (e) { gate('C', false, e.message.split('\n')[0]); }
 
-// D. 上游依赖机器辅助（tickets 自由文本的软门；结构化后升硬门）
+// D. 上游依赖机器辅助——解析面/判定面物理分离（premerge-gate-d-ancestor-status-fix；R2 复审 P1-R1/P1-R2 收口）：
+//    软门唯一合法作用域=下方解析 try/catch（物理只含 ticket 读取/「依赖」行识别/token 解析）；
+//    判定面（parsed.ok 且 ups 非空后的整块）物理位于解析 catch 之外——判定面异常只有两种结局：
+//    落入判定兜底 FAIL，或兜底自身再抛→穿出为未捕获崩溃（非零退出）；控制流上不存在重入软门 PASS 的路径。
+//    fail-closed 判据（git 2.55 实测）：退出形态（status/signal/error）之外还查 stderr 告警——
+//    broken ref 实测形=branch-list status 0+stdout 空+stderr 非空告警（stdout 空≠「分支已删」可信证据），一律 errs。
+let parsed; // 解析结果承载（物理分离：先解析、后判定——判定期不再被解析 catch 包围）
 try {
   const tf = join(P, 'docs', 'tickets', `${slug}.md`);
   const depLine = existsSync(tf) ? (readFileSync(tf, 'utf8').match(/依赖[：:]\s*(.+)/)?.[1] ?? '') : '';
   const ups = depLine.split(/[，,、\s]+/).map(s => s.replace(/^feat\//, '').replace(/[*`]/g, '')).filter(s => /^[a-z0-9][a-z0-9-]{2,}$/.test(s) && s !== slug && s !== '无');
-  if (!ups.length) gate('D 上游依赖', true, 'ticket 未声明依赖（或为无）——INFO 跳过');
-  else {
-    const pend = ups.filter(u => {
-      const br = git('branch', '--list', `feat/${u}`);
-      if (br === '') return false;                                  // 分支已删=按合并惯例视为已合并
-      const anc = execFileSync('git', ['-C', P, 'merge-base', '--is-ancestor', `feat/${u}`, 'main']).status === 0;
-      return !anc;                                                  // 分支仍在且未入 main=挂起
-    });
-    gate('D 上游依赖', pend.length === 0, pend.length ? `上游未入 main 且分支仍在：${pend.join(', ')}` : `${ups.join(', ')} 已入 main（或分支已删）`);
+  parsed = { ok: true, ups };
+} catch (e) { parsed = { ok: false, error: String(e && e.message || e).split('\n')[0] }; } // 解析软门 catch——物理作用域仅此 try 块（读取+解析）
+if (!parsed.ok) {
+  gate('D', true, `依赖解析跳过（${parsed.error}）——软门，main agent 会话内判定记入本工件`);
+} else if (!parsed.ups.length) {
+  gate('D 上游依赖', true, 'ticket 未声明依赖（或为无）——INFO 跳过');
+} else {
+  const ups = parsed.ups; // 判定面输入=解析面产物（经 parsed 承载过界——解析块内 const 不再直接可见）
+  const gsync = a => spawnSync('git', ['-C', P, ...a], { encoding: 'utf8' }); // 判定面唯一 git 通道：非抛出/数组传参/无 shell
+  const pend = [], errs = [];
+  const note = (u, cmd, r) => `${u}:${cmd} ${r.status ?? 'null'}${r.signal ? '/' + r.signal : ''}${r.error ? ' ' + String(r.error.message).split('\n')[0] : ''}`; // 消息卫生：仅 status/signal/error 首行（null 只入消息格式层，无死判据）
+  try {
+    for (const u of ups) {                                   // 逐上游独立判定，禁一异常跳全
+      const bl = gsync(['branch', '--list', `feat/${u}`]);   // branch-list 无「status 1=分支不存在」业务语义
+      const blPureWarn = bl.status === 0 && !bl.signal && !bl.error && typeof bl.stderr === 'string' && bl.stderr.trim() !== ''; // 纯告警形：status 0/无 signal/无 error/stderr 非空——Git 无法可靠判定 ref 状态（broken ref 实测形），不得按「分支已删」放行
+      if (bl.status !== 0 || bl.signal || bl.error || blPureWarn) { // 任何非零/null/signal/error/stderr 告警=机器检查执行异常
+        errs.push(blPureWarn ? `${u}:branch-list stderr-warning` : note(u, 'branch-list', bl)); // 卫生纪律：纯告警形只登记稳定标记，stderr 内容不入 log
+        continue;
+      }
+      if (bl.stdout.trim() === '') continue;                 // 分支已删=按合并惯例视为已合并（此形态下 stderr 必空）
+      const mb = gsync(['merge-base', '--is-ancestor', `feat/${u}`, 'main']);
+      const mbWarn = typeof mb.stderr === 'string' && mb.stderr.trim() !== ''; // 正常场景 stderr 恒空（git 2.55 实测）——非空=判定不可靠告警
+      if (mb.status === 0 && !mbWarn) continue;              // 已入 main（分支保留态）
+      if (mb.status === 1 && !mbWarn) { pend.push(u); continue; } // 判定=未入 main（挂起）
+      errs.push(mbWarn && (mb.status === 0 || mb.status === 1) ? `${u}:merge-base stderr-warning` : note(u, 'merge-base', mb)); // 其余退出形态/告警在场=运行错误
+    }
+    gate('D 上游依赖', !pend.length && !errs.length,
+      !pend.length && !errs.length ? `${ups.join(', ')} 已入 main（或分支已删）`
+      : `${pend.length ? `上游未入 main 且分支仍在：${pend.join(', ')}` : ''}${errs.length ? `${pend.length ? '；' : ''}上游依赖检查运行错误：${errs.join('; ')}` : ''}`);
+  } catch (e) {                                               // P3-E 兜底 fail-closed：①FAIL+fail++ ②③保留并输出已收集 pend/errs ④追加异常首行 ⑤不覆盖已有诊断；再抛则穿出为未捕获崩溃（非零退出）——物理上无软门 catch 可达
+    gate('D 上游依赖', false, `上游依赖判定中断（fail-closed 兜底）：${String(e && e.message || e).split('\n')[0]}${pend.length ? `；上游未入 main 且分支仍在：${pend.join(', ')}` : ''}${errs.length ? `；上游依赖检查运行错误：${errs.join('; ')}` : ''}`);
   }
-} catch (e) { gate('D', true, `依赖解析跳过（${e.message.split('\n')[0]}）——软门，main agent 会话内判定记入本工件`); }
+}
 
 // P. auto-push 双保险（spec 20 §4）：auto_push_remote 缺省=不自动 push；配置时解析 remote URL 对照公开仓禁止列表
 const BLOCKED = ['github.com/wwplay1978/harness-engineering']; // 已知公开仓（Harness-Engineering 发布仓）——永不自动 push
