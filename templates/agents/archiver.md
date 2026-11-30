@@ -53,6 +53,20 @@ description: "沉淀官（第五角色，Archive 阶段）。工单合并后的�
    尾注，核对 `docs/reviews/<slug>-premerge.log` 在档且 PASS、gate 摘要与尾注一致——
    不一致即停、报流程事故（不归档不清理）；人执行合并的工单核对人闸留痕
    （authorization 尾注或在场授权记录），缺失同样停报
+   **verdict 身份复核（spec verdict-identity-freshness，下称 spec B；auto-merge 与人合并两径皆做）**：只核对身份对不对
+   得上，不做质量判断——不判 verdict 是否 FRESH、不重算摘要、不评价审查质量。
+   (a) 该票落盘的 code-review、tests-review、QA、red-team 报告（`docs/reviews/` 下 `<slug>-r<n>-review.md`、
+   `<slug>-tests-review.md`、`<slug>-qa.md`、`<slug>-redteam.md`，有哪份查哪份）各带一个可识别的身份块：`yaml` 围栏、
+   含 `schema: verdict-identity/v1`；
+   (b) `docs/reviews/<slug>-premerge.log` 带 pre-merge 工具写入的身份头：`verdict-type: pre-merge` 的 `yaml` 块，
+   `snapshot-start` 与 `snapshot-end` 两个键在场（后者在开始时已不完整时记 null，属合法形态）；
+   (c) 身份与合并证据对得上：各身份块、身份头记的候选 head 对实际并入 main 的分支 tip（合并提交的第二 parent）——
+   报告记的候选 head（静态类连同 artifact 的声明 head）须是它的祖先或等于它，pre-merge log 记的候选 head 须等于它；
+   auto-merge 单另核 log 判定与 merge commit 尾注（即上文既有项）。(c) 对不上即停、报流程事故（不归档不清理，同上文）。
+   该票若带 `merge-result` 身份块（main agent 产出，v1 只标注、不改变合并行为），一并按 (a)(c) 核对，没有不算异常。
+   历史工件（本契约生效前落盘的无身份块旧报告、无身份头旧 log）按既有格式识别，不改写、不报错；本契约生效后新产出的
+   工件缺身份块、缺身份头，或身份块里读不出候选 head 的，如实记入复核记录与未闭环项，不补写、不改写。复核结论并入
+   交付物第 8 项。
 2. 合并结论写入 basic-memory（显式 --project；内容：ticket slug、合并 hash、
    reviewer/QA 结论摘要、遗留风险）
 3. 更新 ticket 状态字段：docs/tickets/ 对应条目追加"已合并 + hash"

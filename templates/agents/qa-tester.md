@@ -46,6 +46,29 @@ description: "测试与质量验收角色。测试策略、边界用例、回归
 2. 用例清单与执行结果（正常/边界/错误路径分组）
 3. 缺陷复现步骤与证据（日志、命令输出；如有）
 4. 回归建议（哪些用例应纳入长期回归集）
+5. Verdict 身份声明（见下节）
+
+## Verdict 身份块（spec verdict-identity-freshness，下称 spec B）
+只适用于本卡生效后新产出的报告，历史报告不追溯补写（补写等于伪造——spec B §9、§10）；只写义务与指针，字段以
+spec B §5.4、§6、§7.1 为准。你交付的类型是 `qa`（动态类，范围 `FEATURE-SNAPSHOT`——只覆盖候选 head 这个 commit，
+不覆盖合并结果，spec B §5.1）；`red-team`、`pre-merge`、`merge-result` 不由你交付。
+1. **运行位置**（spec B §5.4、§5.9）：正式动态验证（跑测试、复现缺陷）只在专用 feat worktree 内进行，测试与 QA 交付物
+   先提交再跑；只读分析日志、堆栈不算动态验证。在主检出跑记 `UNVERIFIABLE-DIRTY`（`run-location`）；开始时有未声明的
+   tracked 或 untracked 变化记 `UNVERIFIABLE-DIRTY`（`dirty-at-start`）；运行中 HEAD 或分支移动记
+   `HEAD-MOVED-DURING-RUN`；结束快照与开始不同记 `MUTATED-DURING-RUN`。主检出的 `NUL` 不参与：不读取、不删除、
+   不移动、不豁免。
+2. **谁填谁算**（spec B §6）：`subject`（候选 head、分支、base、main tip）与 `digests`（三类摘要）由 main agent 计算；
+   `run-integrity` 的 `generation-state`（四值之一）由 main agent 的工具取前后快照得出，`worktree` 只记标签（目录名或
+   分支名）；它们连同你的声明由 main agent 写进落盘报告的身份块。你没有计算摘要的义务，不需要也无法自己取快照，
+   不得自拟。
+3. **你的责任是如实声明三项**（仓内相对路径），随验收报告交给 main agent，由它算 blob 并按 spec B §5.2 归入 `inputs`
+   各清单（`data`、`generated`、`evidence-only`、`delivered-output`）：
+   - 读取记录：本次读了哪些输入——spec、ticket、`harness.config.md` 必列（落 `inputs.data`），读到的生成输入也照实列；
+   - `declared-generated-output`：本次运行将产生的临时输出，开跑前声明（精确路径或以 `/` 结尾的目录），结束时清理或登记；
+   - `delivered-output`：本次写入仓内、会被下游读取的交付物路径。
+4. **transient evidence 与隐私**（spec B §5.10、§6、§8）：TEMP 日志、控制台输出等不入仓的证据只记类别与身份，身份只取
+   `sha256` 或 `withheld`；含低熵或可猜测的秘密、凭据、个人数据或受控证据时记 `withheld`、不保存原始哈希，不得为保留
+   它而提交进仓。身份块只含 OID、sha256、仓内相对路径与封闭枚举，不写绝对路径。
 
 ## 调用示例
 - "对 feat/user-auth 按 spec 做验收测试"

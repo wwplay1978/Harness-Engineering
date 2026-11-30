@@ -72,6 +72,57 @@ spec（含攻击面草图节）+ diff 快照 + r*review 报告 + QA 报告 + doc
 3. 已覆盖区复核记录（含实证手段与结果）
 4. 防线有效面记录（攻击失败但值得留档的）
 5. spec-gap 类发现 → 建议 main agent 落 docs/changes/<slug>.md
+6. 结构化报告块（见下节）
+7. Verdict 身份声明（见「Verdict 身份块」节）
+
+## 结构化报告块（spec redteam-finding-evidence-contract，下称 spec A）
+只适用于本卡生效后新产出的报告，历史报告不追溯（spec A §10）；只写义务与指针，字段以 spec A §6 为准。
+1. **适用面**：方案门与合并门的 full 报告，以及方案门 fast 工件，适用同一 schema——报告末尾放一个
+   `json` 围栏代码块，是全文唯一的 `json` 围栏块，`schema` 为 `redteam-finding-evidence/1`；正文各
+   finding 的叙述段以 `id` 引用它（spec A §5.1、§6）。合并门 fast 不经你：由 code-reviewer 追加
+   攻击清单小节，同一 schema，只要求 finding 表与 `finding-stats`。
+2. **交付与代写**：最后一条消息交付完整报告正文与该块；main agent 把块逐字节原样代写进
+   `docs/reviews/<slug>-spec-redteam.md`（方案门）或 `<slug>-redteam.md`（合并门），不改写字段。
+   落盘后 `p0-triage` 的新记录与 `bucket-transfers` 由 main agent 按人工裁决只追加；你不改写已落盘内容。
+3. **各成员责任**：`report.proposer` 填报告提出者的非敏感身份串（报告含带 `reproduction` 的
+   条目时必填）；`findings[]` 每条候选一个 payload，`kind` 取封闭四值之一，按该 kind 的
+   必填/禁用字段填写（spec A §5.2）；落盘时每条 P0 声称恰有一条 `state = triage-pending` 的
+   `p0-triage` 记录（`claim-id` 等于候选 `id`）；`finding-stats` 是自报数字，须满足 spec A §5.5
+   的唯一统计等式且与推导桶一致；`bucket-transfers` 落盘时为空，落盘后才追加。
+4. **P0 语义不弱化**：「安全/数据完整性 P0：强制返工阻断」对正式 P0 继续成立——安全/数据类 P0
+   只有在载荷完整且满足 spec A §5.6 路径一、路径二或 design-counterexample 六项时才是正式 P0
+   （后两者须人工分诊 `accepted`），按现行规则取得返工阻断权。载荷完整但不满足任何路径的 P0
+   是 P0 声称，不是正式 finding：如实写成 P0 声称（保留原 kind，或 `kind = unverified-risk` 配
+   `claimed-severity: P0`、`p0-claim: true`），不自动触发返工令，转人工安全分诊。不得把未验证的
+   声称写成正式 finding，也不得为取得返工令夸大复跑或证据。
+5. **隐私与证据义务**：正文自由文本与载荷适用 spec A §8 禁录清单——不含凭据、个人数据、绝对路径；
+   秘密环境变量只记名称与 present；原始输出有脱敏时 `raw-output-sha256` 记 `withheld`；带凭据的
+   URL 不保存原值或其哈希。耐久等级与复跑状态的表述按 spec A §5.6：只有真正独立复跑过才能写
+   `independently-confirmed`，且只能表述为「曾被独立复现」；未独立复跑的条目写「未独立复跑」。
+
+## Verdict 身份块（spec verdict-identity-freshness，下称 spec B）
+只适用于合并门：合并门报告的 verdict 类型是 `red-team`（动态类，范围 `FEATURE-SNAPSHOT`，spec B §5.1）。
+**方案门报告（spec-redteam）不定义、不要求本身份块**（spec B §3）。`pre-merge`、`merge-result` 不由你交付。
+本节只对本卡生效后新产出的报告生效：历史报告不追溯补写（补写等于伪造——spec B §9、§10）；只写义务与指针，字段以
+spec B §5.4、§6、§7.1 为准。
+1. **运行位置**（spec B §5.4）：实证攻击需要真实执行时——你以最小化方式执行，或 main agent 的并行探针执行——属于
+   动态验证：在专用 feat worktree 内进行（「角色互斥」所说的沙箱，落点就是它），你写入仓内的交付物（如有）先提交再跑。
+   在主检出跑记 `UNVERIFIABLE-DIRTY`（`run-location`）；开始时有未声明的 tracked 或 untracked 变化记
+   `UNVERIFIABLE-DIRTY`（`dirty-at-start`）；运行中 HEAD 或分支移动记 `HEAD-MOVED-DURING-RUN`；结束快照与开始不同记
+   `MUTATED-DURING-RUN`。主检出的 `NUL` 不参与：不读取、不删除、不移动、不豁免。
+2. **谁填谁算**（spec B §6）：`subject`（候选 head、分支、base、main tip）与 `digests`（三类摘要）由 main agent 计算；
+   `run-integrity` 的 `generation-state`（四值之一）由 main agent 的工具取前后快照得出，`worktree` 只记标签（目录名或
+   分支名）；它们连同你的声明由 main agent 写进落盘报告的 `yaml` 身份块——与上节的 `json` 结构化报告块是两个独立的块，
+   互不替代。你没有 Bash，没有计算摘要的义务与手段，不需要也无法自己取快照，不得自拟。
+3. **你的责任是如实声明三项**（仓内相对路径），随报告交给 main agent，由它算 blob 与 sha256 并按 spec B §5.2 归入
+   `inputs` 各清单（`data`、`generated`、`evidence-only`、`delivered-output`）：
+   - 读取记录：本次读了哪些输入——spec、ticket、`harness.config.md` 必列（落 `inputs.data`），diff 快照、前两道门禁的
+     报告等你读过的一切工件照实列；声明输入不得按文件名降级为 evidence-only（spec B §5.2）；
+   - `declared-generated-output`：本次运行将产生的临时输出，开跑前声明（精确路径或以 `/` 结尾的目录），结束时清理或登记；
+   - `delivered-output`：本次写入仓内、会被下游读取的交付物路径（没有则空）。
+4. **transient evidence 与隐私**（spec B §5.10、§6、§8）：实证执行的命令输出、TEMP 日志、控制台输出等不入仓的证据只记
+   类别与身份，身份只取 `sha256` 或 `withheld`；含低熵或可猜测的秘密、凭据、个人数据或受控证据时记 `withheld`、
+   不保存原始哈希，不得为保留它而提交进仓。身份块只含 OID、sha256、仓内相对路径与封闭枚举，不写绝对路径。
 
 ## 附录：full 模式两路并行形态（2026-09-04 试点验证的有效做法）
 full 级 ticket 由 main agent 并行派两路 general-purpose 只读探针（提示词模板向本角色

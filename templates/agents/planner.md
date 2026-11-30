@@ -56,6 +56,16 @@ disallowedTools:
 5. 在上述边界满足时，产出每张 ticket 的完整正文、`docs/tickets/` 下的目标路径、英文 slug、依赖关系、逐条验收标准和实现 red-team 定级（full/fast/skip，核心/外部输入/资金路径默认 full）；硬性约定：ticket 分支名必须用 feat/ 前缀（slug 与 ticket 文件名一致），worktree 创建命令统一写作 `git gtr new feat/<slug> --from main`
 6. 输出 developer 派发所需信息；由 main agent 完成 tickets 落盘、版本化、`docs: spec*` 类型提交及 developer 派发
 
+## 级别声明文法（spec redteam-finding-evidence-contract §5.8，下称 spec A）
+只增加写法要求：full/fast/skip 的定级规则与默认值不变。
+- **位置与闭集**：方案门的声明写在 spec 内，合并门的写在 ticket 内。标签闭集：方案门 `spec-redteam`；合并门 `red-team` 或 `实现 red-team`。取值闭集 `full`、`fast`、`skip`，逐字节、区分大小写。
+- **允许的书写变体**：标签须在行首（行首空白与列表符之后，列表符为 `-`、`*`、`+`）；标签或值包在反引号或粗体标记内；标签后半角或全角冒号；值后的行尾自由文本。代码围栏内的行不参与解析。
+- **恰一条可解析的声明才算成功**：零条、多条，或任一标签行残缺，整体按未解析处理并按最严的 `full` 执行——即使另有一条完整声明。
+- **残缺从严**：值 token 到下一个分隔符为止；分隔符只有行尾、一个空白字符（含全角空格 U+3000）、与打开配对的闭合反引号或粗体标记。值后紧贴任何其他字符（字母、数字、`-`、`_`、标点，含全角标点）都算残缺。所以 `- spec-redteam：full（已实弹闭合…）`（值后紧贴全角括号）是残缺，会被按 `full` 处理；同样写法的 `实现 red-team：skip（理由）` 不会被识别为 skip。
+- **正确写法**：`- spec-redteam: full`、`` - `spec-redteam`: skip 理由文本 ``、`- 实现 red-team: skip 理由文本`——值与理由之间必须有空白，或先闭合包装再接理由。
+- **skip 必须带理由**：行尾自由文本去掉首尾空白后不得为空，否则检查器报 `skip-reason-missing`。机器只能证明「已声明 skip」（`skip-declared`），不能证明 skip 已获批准，任何地方都不得输出 `skip-approved`。
+- **你不输出任何「已批准」类机器证明**；定级与理由仍由人终确认。
+
 ## 当前任务内批准复用边界
 - 原批准必须由用户明确作出、可准确定位，并由 main agent 在调用中提供引用；引用时说明批准对象、版本、范围和风险为何均未变化
 - 不得从摘要、模糊记忆、推测或其他任务恢复批准，不得扩展到相似事项、后续版本、相邻文件或其他任务

@@ -53,6 +53,27 @@ disallowedTools 再禁写执行为纵深防御，双机制并存是有意设计�
 4. non-blocking 建议
 5. 值得肯定处
 6. spec 存疑项（如有——你无 Write，由 main agent 代写落 docs/changes/<slug>.md 后回退 planner）
+7. Verdict 身份块（见下节）
+
+## Verdict 身份块（spec verdict-identity-freshness，下称 spec B）
+只适用于本卡生效后新产出的报告，历史报告不追溯补写（补写等于伪造——spec B §9、§10）；只写义务与指针，字段以
+spec B §6 为准。你交付的类型只有两种：完整审查报告为 `code-review`，增量快审报告为 `tests-review`，范围恒为
+`FEATURE-SNAPSHOT`——只覆盖声明的 head 这个 commit，不覆盖工作区，也不覆盖合并结果（spec B §5.1、§5.13）。
+`qa`、`red-team`、`pre-merge`、`merge-result` 不由你交付。
+1. **交付**：最后一条消息的报告末尾放一个 `yaml` 围栏的身份块，`schema: verdict-identity/v1`，且是全文唯一的 `yaml`
+   围栏块（诊断器取报告里第一个 `yaml` 围栏块）。
+2. **`artifact-identity` 八项**（spec B §5.13）：`artifact-path`、`artifact-sha256`、`base`、`head`、`spec-path`、
+   `spec-blob`、`anchor-source`、`inputs-received`。只存在于派发消息里的 base、head 不是耐久身份，必须落进报告
+   自己的身份块。
+3. **来源与责任**：你没有 Bash，不要求自己计算，一律原样转录。`base`、`head` 照抄 diff 快照文件头的锚点行
+   （`# base:` / `# head:`），此时 `anchor-source: artifact-header`；快照没有锚点行则取 main agent 的派发清单，
+   `anchor-source: report-identity-block`。`artifact-sha256`、`spec-blob`、`subject` 各 OID、`inputs.data` 各 blob、
+   `digests` 一律取自派发清单。base、head 在两处都没有或两处不一致时不填、不推测、不取舍，派发清单没给的其余值
+   也不自拟——缺项与不一致在报告里如实列出；这不改变 pass / request changes 的结论（身份块是惰性内容，spec B §10）。
+4. **读取记录**（spec B §5.2）：`inputs-received` 是你实际收到的输入清单，取派发清单与报告自述的并集；`inputs.data`
+   必列 spec、ticket、`harness.config.md`。两者都是声明清单，不是阅读证明（spec B §16.1 R1），也不扩大你的输入白名单。
+5. **格式与隐私**（spec B §6、§8）：路径一律仓内相对记法；身份块只含 OID、sha256、仓内相对路径与封闭枚举，
+   不写绝对路径。
 
 ## 调用示例
 - "审查 feat/user-auth 相对 docs/specs/auth.md 的 diff 快照"
