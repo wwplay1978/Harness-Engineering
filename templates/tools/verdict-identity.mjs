@@ -2,7 +2,7 @@
 // 用法（命令形状固定；未知选项、重复单值选项或缺项＝用法错误）：
 //   node verdict-identity.mjs static --type code-review|tests-review --slug <slug> [--repo <consumer>] --artifact <rel> --spec <rel>
 //        --base <oid> --head <oid> --anchor-source artifact-header|report-identity-block --received <rel>… [声明选项…]
-//   node verdict-identity.mjs begin --type qa|red-team --slug <slug> [--repo <consumer>] --state <TEMP-file> [声明选项…]
+//   node verdict-identity.mjs begin --type qa|red-team --slug <slug> [--repo <consumer>] [--spec <rel>] --state <TEMP-file> [声明选项…]
 //   node verdict-identity.mjs end --type qa|red-team --slug <slug> [--repo <consumer>] --state <TEMP-file>
 //   声明选项（可重复）：--data <rel>、--generated <rel>、--evidence-only <rel>、--delivered-output <rel>；begin 另收 --generated-output <rel-or-prefix/>。
 //   static 必须至少给出一个 --received；end 不接受声明选项，全部从 begin 快照恢复。
@@ -40,7 +40,7 @@ const SINGLE = ['type', 'slug', 'repo', 'artifact', 'spec', 'base', 'head', 'anc
 const REPEAT = ['received', 'data', 'generated', 'evidence-only', 'delivered-output', 'generated-output'];
 const MODES = { // 每个模式接受的单值与可重复选项、必填的单值选项、允许的 verdict 类型
   static: { types: ['code-review', 'tests-review'], single: ['artifact', 'spec', 'base', 'head', 'anchor-source'], required: ['artifact', 'spec', 'base', 'head', 'anchor-source'], repeat: ['received', 'data', 'generated', 'evidence-only', 'delivered-output'] },
-  begin: { types: ['qa', 'red-team'], single: ['state'], required: ['state'], repeat: ['data', 'generated', 'evidence-only', 'delivered-output', 'generated-output'] },
+  begin: { types: ['qa', 'red-team'], single: ['state', 'spec'], required: ['state'], repeat: ['data', 'generated', 'evidence-only', 'delivered-output', 'generated-output'] },
   end: { types: ['qa', 'red-team'], single: ['state'], required: ['state'], repeat: [] },
 };
 
@@ -107,7 +107,7 @@ function committedEntries(repo, tip, paths) { // evidence-only／delivered-outpu
   return paths.map(path => { const blob = blobAt(repo, tip, path); if (blob === null) throw new Closed('input-unavailable', 1); return { path, blob }; });
 }
 /** 必列的 spec、docs/tickets/<slug>.md、harness.config.md 与声明的 --data 合成 inputs.data：按去重后的声明顺序，必列项不在声明里时补在末尾。
- *  static 的 spec 取 --spec；动态类没有 --spec 选项，取约定路径 docs/specs/<slug>.md。 */
+ *  static 的 spec 取必填的 --spec；begin 的 spec 取可选的 --spec，未给出时回退约定路径 docs/specs/<slug>.md。 */
 const dataPathsOf = ({ slug, single, lists }) => [...new Set([...lists.data, single.spec ?? `docs/specs/${slug}.md`, `docs/tickets/${slug}.md`, 'harness.config.md'])];
 
 // ── 参数解析与用法校验 ────────────────────────────────────────────────────────────────────────────
@@ -196,7 +196,7 @@ function staticBlock(o, repo) {
 function beginRun(o, repo) { // 顺序：动态状态机（r3 §5.8 顺序 1）→ subject 与 base → 声明输入（顺序 2–4）→ 只有都成立才写状态文件
   const { single, lists } = o, branch = `refs/heads/feat/${o.slug}`;
   if (lists['generated-output'].some(rule => !isRule(rule))) throw new Closed('invalid-path', 2);
-  checkPaths([...lists.data, ...lists.generated, ...lists['evidence-only'], ...lists['delivered-output']]);
+  checkPaths([...(single.spec === undefined ? [] : [single.spec]), ...lists.data, ...lists.generated, ...lists['evidence-only'], ...lists['delivered-output']]); // 显式 --spec 同样先过仓内相对路径校验
   const file = stateFile(repo, single.state, { mustNotExist: true });
   const run = core.beginDynamicRun({ repo, branch, declaredGeneratedOutput: lists['generated-output'] });
   if (run.state !== 'SANDWICH-OK') throw new Closed(run.detail, 1); // run-location 或 dirty-at-start：不建状态文件
