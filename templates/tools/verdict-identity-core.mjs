@@ -801,12 +801,12 @@ export function diagnoseIdentity({ repo, type, identity, dispatchInputs = null, 
 
   const subj = identity.subject;
   const art = family === 'static' ? identity['artifact-identity'] : null;
-  const recordedHead = art ? art.head : subj['candidate-head']; // 静态类的「记录的 head」= 声明 head（§5.13）
+  const recordedHead = subj['candidate-head']; // 记录的 head＝派发时的候选 tip；静态类同样如此（票 premerge-explicit-spec-static-anchor）：声明 head（artifact-identity.head）只用于行 4 的 artifact 四步
   // 行 1：生成时状态不是 SANDWICH-OK（动态类、pre-merge）
   if (family !== 'static' && identity['run-integrity']['generation-state'] !== 'SANDWICH-OK') return result('UNVERIFIABLE-RUN-INTEGRITY');
   // 行 1：记录的 head、main tip、合并树、parent 任一不可解析
   const mustResolve = [[recordedHead, 'commit'], [subj['main-tip'], 'commit']];
-  if (art) mustResolve.push([subj['candidate-head'], 'commit']);
+  if (art) mustResolve.push([art.head, 'commit']); // 静态类的声明 head 仍须可解析（fail-closed）
   if (family === 'merge-result') mustResolve.push([subj['merge-tree'], 'tree'], ...subj.parents.map(p => [p, 'commit']));
   if (mustResolve.some(([oid, kind]) => !objectIs(repo, oid, kind))) return result('UNVERIFIABLE-COMMIT-MISSING');
   // 行 1：活合并消费时，记录的分支 ref 不存在

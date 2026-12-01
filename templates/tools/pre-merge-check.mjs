@@ -1,5 +1,5 @@
 // pre-merge-check.mjs — 自治流水线合并门控断言（spec 20 §3-4，v3 新增）
-// 用法：node pre-merge-check.mjs <项目根> <slug> [--no-log] [--redteam-binding=<类>:<路径>@<sha256>]…
+// 用法：node pre-merge-check.mjs <项目根> <slug> [--no-log] [--spec=<docs/specs/<spec>.md>] [--redteam-binding=<类>:<路径>@<sha256>]…
 //   在合并 feat/<slug> 前运行：全部门绿 exit 0（并落盘 docs/reviews/<slug>-premerge.log），
 //   任一红 exit 1（活合并场景下 log 同样落盘——失败证据也是审计工件）。
 // 断言（全部机器可判定；自由文本依赖链为软门+机器辅助，见 §4 依赖项）：
@@ -39,12 +39,30 @@ import { join, resolve } from 'node:path';
 
 const noLog = process.argv.includes('--no-log');
 const [P, slug] = process.argv.slice(2).filter(a => !a.startsWith('--'));
-if (!P || !slug) { console.error('用法：node pre-merge-check.mjs <项目根> <slug> [--no-log] [--redteam-binding=<类>:<路径>@<sha256>]…'); process.exit(2); }
+if (!P || !slug) { console.error('用法：node pre-merge-check.mjs <项目根> <slug> [--no-log] [--spec=<docs/specs/<spec>.md>] [--redteam-binding=<类>:<路径>@<sha256>]…'); process.exit(2); }
 if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) { console.error(`slug 非法（仅小写字母/数字/连字符，防工件路径逃逸）：${slug}`); process.exit(2); }
 if (slug.length > 64) { console.error(`slug 超长（${slug.length} 字符，上限 64）`); process.exit(2); }
 try {
   if (execFileSync('git', ['-C', P, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' }).trim() !== 'true') throw new Error('not a work tree');
 } catch (e) { console.error(`项目根不可用（不存在或非 git 仓，拒绝执行防就地建目录）：${P}`); process.exit(2); }
+// 显式 spec（票 premerge-explicit-spec-static-anchor）：--spec=<consumer 仓内相对路径>。一份 spec 拆成多张票时 ticket slug 与 spec 文件名不同——
+// 方案门（spec-redteam）按它读级别声明、按它的 slug（文件名去掉 .md）绑定工件并与报告自述的 report.slug 互校；未给出时回退约定路径
+// docs/specs/<slug>.md，行为不变；合并门（redteam）始终按 ticket slug。形状非法、给出多次（含没有 = 的裸 --spec）、指向的不是项目根下的
+// 普通文件 → 用法错误 exit 2：fail-closed，任何门都不运行，该路径不被读取。消息封闭，不回显原值（原值可能是绝对路径）。
+const SPEC_ARG = '--spec=', SPEC_DIR = 'docs/specs/';
+function explicitSpec(root, argv) { // → { path, slug }；未给出 → null
+  const given = argv.filter(a => a === '--spec' || a.startsWith(SPEC_ARG));
+  if (given.length === 0) return null;
+  const path = given.length === 1 ? given[0].slice(SPEC_ARG.length) : ''; // 给出多次与裸 --spec 都按空值拒绝
+  const name = path.startsWith(SPEC_DIR) ? path.slice(SPEC_DIR.length) : '', base = name.slice(name.lastIndexOf('/') + 1);
+  const shaped = base.length > 3 && base.endsWith('.md') && /^[a-z0-9][a-z0-9-]*$/.test(base.slice(0, -3)) // 文件名＝<spec slug>.md；slug 文法同绑定模块
+    && path === path.trim() && !/[\u0000-\u001f\u007f\\:]/.test(path) && path.split('/').every(seg => seg !== '' && seg !== '.' && seg !== '..');
+  if (!shaped) { console.error('--spec 非法：须为项目根下 docs/specs/ 内的仓内相对 .md 路径（文件名即 spec slug），且只给出一次'); process.exit(2); }
+  let file; try { file = statSync(join(root, ...path.split('/')), { throwIfNoEntry: false }); } catch { file = undefined; } // stat 自身出错（如 ENOTDIR）同样按不存在处理，不让异常带路径外溢
+  if (!file?.isFile()) { console.error('--spec 指向的文件在项目根下不存在或不是普通文件'); process.exit(2); }
+  return { path, slug: base.slice(0, -3) };
+}
+const spec = explicitSpec(P, process.argv.slice(2));
 const git = (...a) => execFileSync('git', ['-C', P, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); // stderr 管道化（attempt=2）：execFileSync 默认把子进程 stderr 透传到本进程 stderr——census 独立通道以「stderr 非空=执行错误」；管道化后子进程 stderr 仅入 error 对象不入本进程 stderr，门消息首行（e.message.split('\n')[0]）与语义零变化
 const lines = [];
 const log = m => { lines.push(m); console.log(m); };
@@ -359,6 +377,9 @@ try {
 //      （合并门 fast 取 review 文件里最后一个含 json 围栏的标题小节）→ 身份互校（json 块自述的 report.class、report.mode、report.slug
 //      须与绑定一致，否则不采用该报告）→ 层 1 与统计 → 层 2、层 3 → p0-claims=k（k>0；advisory；任一层 shape-invalid 的报告不进
 //      统计样本，不输出）。
+//    - 显式 --spec=<docs/specs/<spec>.md>（票 premerge-explicit-spec-static-anchor）：方案门的声明来源改读这份 spec，绑定与 report.slug 互校按
+//      spec slug（文件名去掉 .md）求值——规范路径、unbound-artifact 诊断与级 1／级 2 记录都按它；无信号短路径同样看这份 spec。
+//      合并门不受影响，仍按 ticket slug；未给出 --spec 时一切照旧（docs/specs/<slug>.md）。
 //    - 被采用的合并门报告交给 V 块（切片 B r9 §5.1：合并门 red-team 的 verdict；§7.2 行 1、§9）：合并门（类 redteam）的绑定被采用、且
 //      json 块自述与绑定互校一致之后，把 { path, mode } 记给 V 块——level full 的报告经级 1／级 2 可以落在任意仓内路径，落在哪里不改变它
 //      就是本 slug 现行的合并门 verdict；没有被采用的（skip、未绑定、互校不通过、块提取失败）不记，V 块照旧只看约定名。
@@ -400,7 +421,7 @@ function toolDirFile(name) { // 与被执行的本工具文件同目录的文件
 function shadowSignalFree(root, slug) { // 「无任何红队信号」；拿不准（读不了、列不了目录）一律当有信号
   if (process.argv.some(a => a.startsWith(SHADOW_ARG))) return false;
   try {
-    for (const rel of [`docs/tickets/${slug}.md`, `docs/specs/${slug}.md`]) {
+    for (const rel of [`docs/tickets/${slug}.md`, spec === null ? `docs/specs/${slug}.md` : spec.path]) {
       const text = shadowText(root, rel);
       if (text !== null && /red-team|redteam|红队报告绑定/.test(text)) return false;
     }
@@ -462,16 +483,17 @@ async function shadowCheck(root, slug) { // 模块路径：加载同目录三个
   let ticket;
   try { ticket = shadowText(root, `docs/tickets/${slug}.md`); } // 级 1 记录与合并门的级别都来自 ticket：读不了则两门都无从判定
   catch { for (const cls of SHADOW_CLASSES) shadowFail(cls, SHADOW_INPUT); return; }
-  const records = shadowRecords(ticket);
+  const records = shadowRecords(ticket), specPath = spec === null ? `docs/specs/${slug}.md` : spec.path; // 方案门的声明来源：显式 --spec，未给出时约定路径
   for (const cls of SHADOW_CLASSES) {
+    const gateSlug = cls === 'spec-redteam' && spec !== null ? spec.slug : slug; // 方案门按 spec slug 绑定与互校；合并门按 ticket slug
     try {
-      const level = binding.parseLevelDeclaration({ class: cls, text: cls === 'redteam' ? ticket : (shadowText(root, `docs/specs/${slug}.md`) ?? '') });
+      const level = binding.parseLevelDeclaration({ class: cls, text: cls === 'redteam' ? ticket : (shadowText(root, specPath) ?? '') });
       if (level.level === 'skip') { // skip 没有工件：证明方式是声明本身，不绑定——advisory
         for (const signal of level.signals) shadowWarn(cls, signal);
         for (const d of level.diagnostics) shadowWarn(cls, shadowStrip(d));
         continue;
       }
-      const bound = binding.bindArtifact({ projectRoot: root, class: cls, mode: level.level, slug, records, explicit: shadowExplicit(cls), repo: root, branch: `refs/heads/feat/${slug}` });
+      const bound = binding.bindArtifact({ projectRoot: root, class: cls, mode: level.level, slug: gateSlug, records, explicit: shadowExplicit(cls), repo: root, branch: `refs/heads/feat/${slug}` });
       const stray = bound.diagnostics.filter(d => d !== SHADOW_BY_CONVENTION && d !== SHADOW_UNBOUND); // unbound-artifact <路径>：仍是 advisory
       if (bound.binding === null) { // 级 4：该门 artifact-unbound——阻断
         shadowFail(cls, 'artifact-unbound');
@@ -488,7 +510,7 @@ async function shadowCheck(root, slug) { // 模块路径：加载同目录三个
         continue;
       }
       const claimed = extracted.block.report; // json 块自述的身份（§6）：与绑定互校归调用方
-      if (!isMap(claimed) || claimed.class !== cls || claimed.mode !== level.level || claimed.slug !== slug) { // 不一致：不采用该报告，不再检查
+      if (!isMap(claimed) || claimed.class !== cls || claimed.mode !== level.level || claimed.slug !== gateSlug) { // 不一致：不采用该报告，不再检查
         shadowFail(cls, 'artifact-unbound');
         for (const d of stray) shadowWarn(cls, shadowStrip(d));
         continue;
@@ -509,8 +531,8 @@ async function shadowCheck(root, slug) { // 模块路径：加载同目录三个
 try {
   shadowMergeReport = null; // 每次运行开头复位：只有本轮被采用的那一份才算
   const shadowRoot = resolve(P);
-  if (shadowSignalFree(shadowRoot, slug)) for (const cls of SHADOW_CLASSES) shadowFail(cls, 'artifact-unbound'); // 短路径：无任何红队信号时的确定结局——两门都阻断
-  else await shadowCheck(shadowRoot, slug);
+  if (shadowSignalFree(shadowRoot, slug, spec)) for (const cls of SHADOW_CLASSES) shadowFail(cls, 'artifact-unbound'); // 短路径：无任何红队信号时的确定结局——两门都阻断
+  else await shadowCheck(shadowRoot, slug, spec);
 } catch { shadowFail('', SHADOW_ERROR); } // 本块自身的缺陷也不外溢：只落在一行阻断行上
 
 // V. verdict-shadow（票 verdict-shadow-integration 接入诊断；票 verdict-fail-closed-gate-contract 转 fail-closed；spec verdict-identity-freshness
