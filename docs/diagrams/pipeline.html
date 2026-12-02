@@ -5055,12 +5055,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-edge-from="human" data-edge-to="archiver" data-edge-label="人工合并" data-edge-key="5" data-edge-id="human-archiver" data-edge-role="branch" data-composition-points="1174.2,367;1200,367;1200,615;1174.2,615" d="M 1174.2 367 L 1200 367 L 1200 615 L 1174.2 615" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="planner" data-edge-to="developer" data-edge-label="spec + tickets" data-edge-key="6" data-edge-id="planner-developer" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="125.5,140;125.5,166;360.9,166;360.9,222" d="M 125.5 140 L 125.5 166 L 360.9 166 L 360.9 222" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="premerge" data-edge-to="archiver" data-edge-label="全绿 auto-merge" data-edge-key="7" data-edge-id="premerge-archiver" data-edge-role="main" data-composition-points="1096.7,512;1096.7,553;1096.7,594" d="M 1096.7 512 L 1096.7 553 L 1096.7 594" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="premerge" data-edge-to="human" data-edge-label="门不全绿" data-edge-key="8" data-edge-id="premerge-human" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="1096.7,470;1096.7,388" d="M 1096.7 470 L 1096.7 388" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="premerge" data-edge-to="human" data-edge-label="不全绿 / 不可判定" data-edge-key="8" data-edge-id="premerge-human" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="1096.7,470;1096.7,388" d="M 1096.7 470 L 1096.7 388" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="qa" data-edge-to="fix" data-edge-label="缺陷退回" data-edge-key="9" data-edge-id="qa-fix" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="673.9,346;673.9,264" d="M 673.9 346 L 673.9 264" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <path data-edge-from="qa" data-edge-to="quick" data-edge-label="测试增量" data-edge-key="10" data-edge-id="qa-quick" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="751.4,367;807.8,367" d="M 751.4 367 L 807.8 367" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="quick" data-edge-to="redteam" data-edge-key="11" data-edge-id="quick-redteam" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="885.3,388;885.3,470" d="M 885.3 388 L 885.3 470" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="redteam" data-edge-to="fix" data-edge-label="P0 返工" data-edge-key="12" data-edge-id="redteam-fix" data-edge-role="error" data-composition-points="885.3,512;885.3,664;1210,664;1210,182;673.9,182;673.9,222" d="M 885.3 512 L 885.3 664 L 1210 664 L 1210 182 L 673.9 182 L 673.9 222" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="redteam" data-edge-to="premerge" data-edge-label="攻击结论" data-edge-key="13" data-edge-id="redteam-premerge" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="962.8,491;1019.2,491" d="M 962.8 491 L 1019.2 491" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="redteam" data-edge-to="premerge" data-edge-label="红队报告" data-edge-key="13" data-edge-id="redteam-premerge" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="962.8,491;1019.2,491" d="M 962.8 491 L 1019.2 491" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="reviewer" data-edge-to="fix" data-edge-label="request changes" data-edge-key="14" data-edge-id="reviewer-fix" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="487.9,346;487.9,290;580.4,290;580.4,248;596.4,248" d="M 487.9 346 L 487.9 290 L 580.4 290 L 580.4 248 L 596.4 248" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="reviewer" data-edge-to="qa" data-edge-label="pass" data-edge-key="15" data-edge-id="reviewer-qa" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="558.4,367;596.4,367" d="M 558.4 367 L 596.4 367" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
@@ -5122,8 +5122,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-detail="context" x="885.3" y="260" class="t-muted" font-size="8" text-anchor="middle">&gt;4 次 · 人工接管</text>
         </g>
 
-        <g id="node-reviewer" data-node-id="reviewer" data-node-label="code-reviewer" tabindex="0" role="button" aria-label="聚焦code-reviewer，对照 spec · 门禁1, Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="对照 spec · 门禁1" data-node-context="Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗">
-          <title>code-reviewer · 对照 spec · 门禁1 · Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗</title>
+        <g id="node-reviewer" data-node-id="reviewer" data-node-label="code-reviewer" tabindex="0" role="button" aria-label="聚焦code-reviewer，对照 spec · verdict 身份块, Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="对照 spec · verdict 身份块" data-node-context="Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗">
+          <title>code-reviewer · 对照 spec · verdict 身份块 · Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗</title>
           <rect x="403.4" y="346" width="155" height="42" rx="6" class="c-mask"/>
           <rect x="403.4" y="346" width="155" height="42" rx="6" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(409.4 352) scale(0.6875)">
@@ -5131,11 +5131,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="480.9" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">code-reviewer</text>
-          <text data-detail="context" x="480.9" y="384" class="t-muted" font-size="8" text-anchor="middle">对照 spec · 门禁1</text>
+          <text data-detail="context" x="480.9" y="384" class="t-muted" font-size="8" text-anchor="middle">对照 spec · verdict 身份块</text>
         </g>
 
-        <g id="node-qa" data-node-id="qa" data-node-label="qa-tester" tabindex="0" role="button" aria-label="聚焦qa-tester，边界回归 · 门禁2, Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="边界回归 · 门禁2" data-node-context="Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗">
-          <title>qa-tester · 边界回归 · 门禁2 · Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗</title>
+        <g id="node-qa" data-node-id="qa" data-node-label="qa-tester" tabindex="0" role="button" aria-label="聚焦qa-tester，边界回归 · begin/end 身份, Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="边界回归 · begin/end 身份" data-node-context="Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗">
+          <title>qa-tester · 边界回归 · begin/end 身份 · Deliver · 门禁 › 双门禁 › Deliver · 门禁与对抗</title>
           <rect x="596.4" y="346" width="155" height="42" rx="6" class="c-mask"/>
           <rect x="596.4" y="346" width="155" height="42" rx="6" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(602.4 352) scale(0.6875)">
@@ -5143,7 +5143,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="673.9" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">qa-tester</text>
-          <text data-detail="context" x="673.9" y="384" class="t-muted" font-size="8" text-anchor="middle">边界回归 · 门禁2</text>
+          <text data-detail="context" x="673.9" y="384" class="t-muted" font-size="8" text-anchor="middle">边界回归 · begin/end 身份</text>
         </g>
 
         <g id="node-quick" data-node-id="quick" data-node-label="reviewer 快审" tabindex="0" role="button" aria-label="聚焦reviewer 快审，tests-only 增量, Deliver · 门禁 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="tests-only 增量" data-node-context="Deliver · 门禁 › Deliver · 门禁与对抗">
@@ -5170,8 +5170,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-detail="context" x="1096.7" y="384" class="t-muted" font-size="8" text-anchor="middle">不全绿 · 例外裁决</text>
         </g>
 
-        <g id="node-redteam" data-node-id="redteam" data-node-label="red-teamer" tabindex="0" role="button" aria-label="聚焦red-teamer，七攻击面 · full/fast/skip, Adversarial · 对抗与合并 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="七攻击面 · full/fast/skip" data-node-context="Adversarial · 对抗与合并 › Deliver · 门禁与对抗">
-          <title>red-teamer · 七攻击面 · full/fast/skip · Adversarial · 对抗与合并 › Deliver · 门禁与对抗</title>
+        <g id="node-redteam" data-node-id="redteam" data-node-label="red-teamer" tabindex="0" role="button" aria-label="聚焦red-teamer，七攻击面 · finding 块, Adversarial · 对抗与合并 › Deliver · 门禁与对抗" aria-pressed="false" data-node-kind="security" data-node-sublabel="七攻击面 · finding 块" data-node-context="Adversarial · 对抗与合并 › Deliver · 门禁与对抗">
+          <title>red-teamer · 七攻击面 · finding 块 · Adversarial · 对抗与合并 › Deliver · 门禁与对抗</title>
           <rect x="807.8" y="470" width="155" height="42" rx="6" class="c-mask"/>
           <rect x="807.8" y="470" width="155" height="42" rx="6" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(813.8 476) scale(0.6875)">
@@ -5179,11 +5179,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="885.3" y="491" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">red-teamer</text>
-          <text data-detail="context" x="885.3" y="508" class="t-muted" font-size="8" text-anchor="middle">七攻击面 · full/fast/skip</text>
+          <text data-detail="context" x="885.3" y="508" class="t-muted" font-size="8" text-anchor="middle">七攻击面 · finding 块</text>
         </g>
 
-        <g id="node-premerge" data-node-id="premerge" data-node-label="pre-merge-check" tabindex="0" role="button" aria-label="聚焦pre-merge-check，门 A–E·P 断言, Adversarial · 对抗与合并 › Merge + Archive" aria-pressed="false" data-node-kind="security" data-node-sublabel="门 A–E·P 断言" data-node-context="Adversarial · 对抗与合并 › Merge + Archive">
-          <title>pre-merge-check · 门 A–E·P 断言 · Adversarial · 对抗与合并 › Merge + Archive</title>
+        <g id="node-premerge" data-node-id="premerge" data-node-label="pre-merge-check" tabindex="0" role="button" aria-label="聚焦pre-merge-check，门 A–E·P · verdict 新鲜度, Adversarial · 对抗与合并 › Merge + Archive" aria-pressed="false" data-node-kind="security" data-node-sublabel="门 A–E·P · verdict 新鲜度" data-node-context="Adversarial · 对抗与合并 › Merge + Archive">
+          <title>pre-merge-check · 门 A–E·P · verdict 新鲜度 · Adversarial · 对抗与合并 › Merge + Archive</title>
           <rect x="1019.2" y="470" width="155" height="42" rx="6" class="c-mask"/>
           <rect x="1019.2" y="470" width="155" height="42" rx="6" class="c-security" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1025.2 476) scale(0.6875)">
@@ -5191,7 +5191,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="1096.7" y="491" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pre-merge-check</text>
-          <text data-detail="context" x="1096.7" y="508" class="t-muted" font-size="8" text-anchor="middle">门 A–E·P 断言</text>
+          <text data-detail="context" x="1096.7" y="508" class="t-muted" font-size="8" text-anchor="middle">门 A–E·P · verdict 新鲜度</text>
         </g>
 
         <g id="node-archiver" data-node-id="archiver" data-node-label="archiver" tabindex="0" role="button" aria-label="聚焦archiver，双路径触发 · 归档 SOP, Archive · 沉淀 › Merge + Archive" aria-pressed="false" data-node-kind="backend" data-node-sublabel="双路径触发 · 归档 SOP" data-node-context="Archive · 沉淀 › Merge + Archive">
@@ -5238,9 +5238,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="1055.7" y="522.5" width="82" height="14" rx="3" class="c-mask"/>
           <text x="1096.7" y="532.5" class="t-edge-default" font-size="8" text-anchor="middle">全绿 auto-merge</text>
         </g>
-        <g data-detail="context" data-edge-from="premerge" data-edge-to="human" data-edge-label="门不全绿" data-edge-key="8" data-edge-id="premerge-human">
-          <rect x="1072.5" y="419" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="1096.7" y="429" class="t-edge-default" font-size="8" text-anchor="middle">门不全绿</text>
+        <g data-detail="context" data-edge-from="premerge" data-edge-to="human" data-edge-label="不全绿 / 不可判定" data-edge-key="8" data-edge-id="premerge-human">
+          <rect x="1050.9" y="419" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="1096.7" y="429" class="t-edge-default" font-size="8" text-anchor="middle">不全绿 / 不可判定</text>
         </g>
         <g data-detail="context" data-edge-from="qa" data-edge-to="fix" data-edge-label="缺陷退回" data-edge-key="9" data-edge-id="qa-fix">
           <rect x="649.6999999999999" y="295" width="48.4" height="14" rx="3" class="c-mask"/>
@@ -5255,9 +5255,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="920.1500000000001" y="162" width="43.6" height="14" rx="3" class="c-mask"/>
           <text x="941.95" y="172" class="t-edge-default" font-size="8" text-anchor="middle">P0 返工</text>
         </g>
-        <g data-detail="context" data-edge-from="redteam" data-edge-to="premerge" data-edge-label="攻击结论" data-edge-key="13" data-edge-id="redteam-premerge">
+        <g data-detail="context" data-edge-from="redteam" data-edge-to="premerge" data-edge-label="红队报告" data-edge-key="13" data-edge-id="redteam-premerge">
           <rect x="966.8" y="471" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="991" y="481" class="t-edge-default" font-size="8" text-anchor="middle">攻击结论</text>
+          <text x="991" y="481" class="t-edge-default" font-size="8" text-anchor="middle">红队报告</text>
         </g>
         <g data-detail="context" data-edge-from="reviewer" data-edge-to="fix" data-edge-label="request changes" data-edge-key="14" data-edge-id="reviewer-fix">
           <rect x="493.15" y="270" width="82" height="14" rx="3" class="c-mask"/>
@@ -5481,8 +5481,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>双门禁 + 对抗审查</h3>
         </div>
         <ul>
-          <li>red-teamer 双门：P0 皆回退整改</li>
-          <li>pre-merge 断言 A–E·P 把守合并</li>
+          <li>red-teamer 双门：按票 full/fast/skip，报告带 finding 证据块，P0 皆回退整改</li>
+          <li>pre-merge：断言 A–E·P ＋ 报告机器检查 ＋ verdict 新鲜度</li>
+          <li>不可判定即停链转人；过期须重生成 verdict</li>
         </ul>
       </div>
 
@@ -5492,7 +5493,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>自治合并 + 知识飞轮</h3>
         </div>
         <ul>
-          <li>门全绿 auto-merge 留痕；不全绿必须人</li>
+          <li>门全绿 auto-merge 留痕；不全绿或不可判定必须人</li>
           <li>archiver 双路径触发，沉淀回灌下票</li>
         </ul>
       </div>

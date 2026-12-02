@@ -53,9 +53,10 @@ Harness（驾驭）是 LLM 与"可治理的高效编码"之间的工程层，六
 
 1. **先 Spec 后代码**。无票不开工。spec 缺口走 `changes/` 三段链，由 planner 回灌升版（r1→rN）。
 2. **物理隔离**。一票一 worktree；PreToolUse hook 阻断对主检出白名单外路径的写入（`exit 2`）。宪法（AGENTS.md）设计上只能人改。
-3. **对抗门禁**。合并前 red-teamer 专攻 review+QA 双漏的问题（边界/并发/数据/失败级联/隐含假设/安全/性能），按票定级 full/fast/skip。
+3. **对抗门禁**。合并前 red-teamer 专攻 review+QA 双漏的问题（边界/并发/数据/失败级联/隐含假设/安全/性能），按票定级 full/fast/skip；报告带机器可检的 finding 证据块。
 4. **修复路由**。attempt ≥2 起改派钉强模型的 rerun 变体；累计 >4 轮升级人工。
 5. **归档为一等阶段**。每票收尾必做：合并结论入记忆、Obsidian 知识草稿、度量（含 ±行数）、分支清理，全部喂给下一票。
+6. **证据契约**。门禁 pass 报告都带 verdict 身份块（记录生成时的 main tip、候选 head 与内容摘要）；合并前 `pre-merge-check` 逐份诊断新鲜度——过期（STALE）须重新生成，不可判定（UNVERIFIABLE）即停链转人，都不算通过。
 
 ### 快速开始
 
@@ -91,6 +92,17 @@ templates/installer/install-hindsight-service.cmd --rehearse   # 正式安装前
 
 本批同步还包含：docs/16 §4 降级矩阵按 v3 重述（组件缺失不改宪法正文，降级落装配层）；docs/07、17 安装入口加适用范围声明；docs/00 增文档身份分类、docs/19–20 标注已实施；角色卡防线加固（planner 禁 Write、planner/red-teamer 凭据禁读）；补发此前漏发布的 pre-merge-check 六修版本及其 sync 消费位恒等条目；模板分层——models.config.json 拆出宿主无关 `routing` 与按宿主绑定的 `model_bindings`（先登记 zcode），inject-memory.mjs 明确标注 host-bound（行为契约留在机制层，见 docs/21 §0.3）。
 
+## 2026-12 说明：证据契约 + fail-closed 合并门 + 两仓分离
+
+发布轮 r11–r15 把「通过」从报告里的一个词变成可机器复核的事实（[`docs/20`](docs/20-autonomous-merge.md)）：
+
+- **Verdict 身份与新鲜度**。code-review／tests-review／QA／红队的 pass 报告带 `verdict-identity/v1` 身份块，记录生成时的 main tip、候选 head 与内容摘要；合并前 `pre-merge-check` 逐份诊断：`FRESH` 才放行，`STALE-*` 须重新生成，`UNVERIFIABLE-*` 停链转人，`FRESH-FEATURE-SNAPSHOT` 须先取得 merge-result verdict。身份 CLI 是 `templates/tools/verdict-identity.mjs`：评审类报告用 `static`，QA 与红队用 `begin`／`end` 把运行夹在中间。
+- **红队 finding 证据契约**。方案门与合并门的红队报告带 finding 证据块；pre-merge 做机器检查（级别声明、工件绑定、形状与统计）。四类失败与检查器异常都判 `UNVERIFIABLE`、非零退出——证据不足不是通过，也不是 finding 成立。
+- **门 D fail-closed**。上游依赖检查区分「未合并」与「检查本身失败」；Git 运行错误一律判红，不降格为通过。
+- **两仓分离**。Harness 规范仓与消费项目仓分开：`pre-merge-check` 从机器配置 `harness_repo` 解析并钉住所执行的工具（不匹配即不可验证）；八件运行时集合（pre-merge、五个同目录模块、B3 检测器与身份 CLI）由 `sync-harness.mjs` 原子发布到该处，机器配置缺失或非法即拒绝发布，不回退默认路径。
+- **共享 spec**。一份 spec 拆成多张票时，ticket slug 与 spec 文件名不同：`pre-merge-check.mjs <项目根> <ticket-slug> --spec=docs/specs/<spec>.md`、`verdict-identity.mjs begin … --spec=<路径>`；不带 `--spec` 时行为不变。静态 verdict 的新鲜度以派发时的候选 head 为锚，快照提交进候选分支后仍可判 `FRESH`。
+- 未变：`p0-claim-triage` 保持禁用，两份契约的受控分发票（T16）未执行。
+
 ## 架构与设计要点
 
 [![体系总体架构](docs/diagrams/architecture-light.png)](https://pages.20081005.xyz/architecture.html)
@@ -110,7 +122,9 @@ Harness-Engineering/
 │   ├── installer/         check-env 探测 · 参数化 NSSM 服务安装器（v5，
 │   │                      --rehearse）· pg0 junction 修复（v3）
 │   ├── tools/             sync-harness v2 分发器（字节恒等+配置 schema）·
-│   │                      pre-merge-check 合并门断言 · 角色变体生成器
+│   │                      pre-merge-check 合并门（断言 + 报告机器检查 + verdict
+│   │                      新鲜度）· verdict-identity 身份 CLI · 红队报告模块 ·
+│   │                      角色变体生成器
 │   ├── skills/            harness-audit 可执行审计规范
 │   ├── AGENTS-template.md 零参数宪法骨架（含 commit 白名单）
 │   ├── harness-*-template.md  级联配置中心模板（机器级 common/host
@@ -122,7 +136,7 @@ Harness-Engineering/
 值得抄走的设计决策：
 
 - **契约级宿主无关**。治理内核是"约定 + 工件"（宪法、角色纪律、文档树、git 流程），任何具备派发/子代理/可阻断 hooks/MCP/技能五项机制的宿主都能承载。ZCode 是首个完整实证的适配；主流宿主（Claude Code、Kimi Code、Codex、OpenCode、Pi Agent）按文档化的四步适配纪律接入（[`docs/16 §2`](docs/16-host-agnostic-installer.md)），五宿主适配包已就绪，见 [`templates/adapters/`](templates/adapters/)（[`docs/18`](docs/18-host-adapters.md)）；装机实测留作首装步骤。
-- **单一事实来源 + 一条命令分发**。`templates/` 为权威源；`sync-harness.mjs --apply` 分发到用户域并体检漂移（它刻意不写 hooks 执行位；AI 不能换掉正在运行的 guard）。
+- **单一事实来源 + 一条命令分发**。`templates/` 为权威源；`sync-harness.mjs --apply` 分发到用户域并体检漂移（它刻意不写 hooks 执行位；AI 不能换掉正在运行的 guard）。合并门的八件运行时集合按原子发布落到机器配置 `harness_repo` 指向的位置。
 - **优雅降级**。每个组件都可选，缺失即按文档化矩阵降级：full / core-plus / minimal 三档 profile；探测脚本自动分级并产出 `adaptation-plan.md`。
 - **安全护栏内建**。API key 永不落盘、不进智能体会话；提权脚本必须先 `--rehearse` 干跑；hooks 注册始终由人完成；宪法（AGENTS.md）仅在安装窗口由智能体按问答渲染一次（带默认值，人复核渲染全文后才提交），落位后只能人改；安装器产物自动重定向出 git 工作树。
 - **Windows 运维加固**。批处理 ASCII-only（ANSI 代码页怪癖）、`chcp 65001` 兜非 ASCII 用户名、服务环境 UTF-8（GBK 崩溃教训）、进程名白名单杀进程、模型目录 `config.json` 哨兵。

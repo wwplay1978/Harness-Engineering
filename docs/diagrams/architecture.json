@@ -117,7 +117,7 @@
       "id": "gates",
       "type": "security",
       "label": "L1–L4 门禁 + 度量",
-      "sublabel": "审查 · QA · 红队 · pre-merge 断言",
+      "sublabel": "审查 · QA · 红队 · pre-merge · verdict 新鲜度",
       "pos": [
         1044,
         310
@@ -307,7 +307,7 @@
       "id": "gates-human",
       "from": "gates",
       "to": "human",
-      "label": "全绿自治合并 · 不全绿人决",
+      "label": "全绿自治合并 · 不全绿或不可判定人决",
       "variant": "emphasis",
       "fromSide": "top",
       "toSide": "top",
@@ -386,8 +386,8 @@
       "title": "人机分权 · 两端人闸",
       "items": [
         "人闸集中两端：需求/设计确认 + 终验收",
-        "中间链路门全绿自动执行，auto-merge 留痕可事后复核",
-        "门不全绿、宪法/发布/凭据类操作——永久人闸"
+        "中间链路门全绿自动执行，auto-merge 留痕可事后复核；pass 报告带 verdict 身份块",
+        "门不全绿或不可判定（UNVERIFIABLE）、宪法/发布/凭据类操作——永久人闸"
       ]
     },
     {

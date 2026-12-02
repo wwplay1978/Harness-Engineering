@@ -53,9 +53,10 @@ Core disciplines:
 
 1. **Spec before code.** No ticket, no worktree. Spec gaps flow through a three-stage `changes/` chain and are folded back by the planner (r1→rN).
 2. **Physical isolation.** Developer work happens in one worktree per ticket; a PreToolUse hook blocks writes to the main checkout outside whitelisted doc paths (`exit 2`). The constitution (AGENTS.md) is human-only by design.
-3. **Adversarial gate.** Before merge, a red-teamer attacks what review+QA both missed (boundaries, concurrency, data, failure cascades, hidden assumptions, security, performance), graded full/fast/skip per ticket.
+3. **Adversarial gate.** Before merge, a red-teamer attacks what review+QA both missed (boundaries, concurrency, data, failure cascades, hidden assumptions, security, performance), graded full/fast/skip per ticket; the report carries a machine-checkable finding evidence block.
 4. **Repair routing.** From attempt ≥2, rerun variants dispatch with a stronger pinned model; >4 attempts escalate to a human.
 5. **Archive as a first-class phase.** Every ticket ends with consolidated memory, an Obsidian knowledge draft, metrics (including ±lines), and branch cleanup, all feeding the next ticket.
+6. **Evidence contracts.** Every passing gate report carries a verdict identity block (main tip, candidate head and content digests at generation time). Before merge, `pre-merge-check` diagnoses each report's freshness: `STALE` must be regenerated, `UNVERIFIABLE` stops the chain for a human — neither counts as a pass.
 
 ### Getting started
 
@@ -91,6 +92,17 @@ Identity clarified after an adversarial review: this harness is host-agnostic by
 
 Also in this sync: docs/16 §4 degradation matrix restated for v3 (component loss never edits the constitution body — degradation lands in the assembly layer); install-entry scope banners in docs/07 and docs/17; docs/00 gains document identity classes and docs/19–20 are marked implemented; role-card hardening (planner Write ban, planner/red-teamer credential-read prohibition); the missed pre-merge-check six-fix publication plus its sync-managed consumption-identity entry; and templates layering — models.config.json now splits host-agnostic `routing` from per-host `model_bindings` (zcode registered first), while inject-memory.mjs is explicitly labeled host-bound with its behavior contract kept at the mechanism layer (doc 21 §0.3).
 
+## 2026-12 note: evidence contracts + fail-closed merge gate + two-repo separation
+
+Release rounds r11–r15 turn "pass" from a word in a report into a machine-verifiable fact ([`docs/20`](docs/20-autonomous-merge.md)):
+
+- **Verdict identity and freshness.** Passing reports from code-review, tests-review, QA and red-team carry a `verdict-identity/v1` identity block recording the main tip, candidate head and content digests at generation time. `pre-merge-check` diagnoses every report before merge: only `FRESH` proceeds; `STALE-*` must be regenerated; `UNVERIFIABLE-*` stops the chain for a human; `FRESH-FEATURE-SNAPSHOT` requires a merge-result verdict first. The identity CLI is `templates/tools/verdict-identity.mjs`: `static` for review reports, `begin`/`end` bracketing QA and red-team runs.
+- **Red-team finding evidence contract.** Spec-gate and merge-gate red-team reports carry a finding evidence block, and pre-merge machine-checks it (level declaration, artifact binding, shape and statistics). All four failure classes and any checker exception resolve to `UNVERIFIABLE` with a non-zero exit — insufficient evidence is neither a pass nor a finding.
+- **Fail-closed gate D.** The upstream-dependency check distinguishes "not merged" from "the check itself failed"; any Git run error is a red gate, never downgraded to a pass.
+- **Two-repo separation.** The Harness spec repo and the consumer project repo are separate: `pre-merge-check` resolves and pins the tools it executes from the machine config `harness_repo` (a mismatch is unverifiable). The eight-file runtime set (pre-merge, five sibling modules, the B3 detector and the identity CLI) is released there atomically by `sync-harness.mjs`; a missing or invalid machine config refuses the release instead of falling back to a default path.
+- **Shared specs.** When one spec is split into several tickets, the ticket slug differs from the spec filename: `pre-merge-check.mjs <project-root> <ticket-slug> --spec=docs/specs/<spec>.md` and `verdict-identity.mjs begin … --spec=<path>`; without `--spec` nothing changes. Static verdict freshness is anchored at the dispatch-time candidate head, so a snapshot committed to the candidate branch still reads `FRESH`.
+- Unchanged: `p0-claim-triage` stays disabled, and the controlled-distribution ticket for the two contracts (T16) has not been run.
+
 ## Architecture & design highlights
 
 [![System architecture](docs/diagrams/architecture-light.png)](https://pages.20081005.xyz/architecture.html)
@@ -111,7 +123,9 @@ Harness-Engineering/
 │   ├── installer/         check-env probe · parameterized NSSM service installer
 │   │                      (v5, --rehearse) · pg0 junction fix (v3)
 │   ├── tools/             sync-harness v2 distributor (byte-identity + config
-│   │                      schema) · pre-merge-check merge-gate assertions ·
+│   │                      schema) · pre-merge-check merge gate (assertions +
+│   │                      report machine checks + verdict freshness) ·
+│   │                      verdict-identity CLI · red-team report modules ·
 │   │                      role-variant generator
 │   ├── skills/            harness-audit executable spec
 │   ├── AGENTS-template.md zero-parameter constitution skeleton (incl. commit whitelist)
@@ -124,7 +138,7 @@ Harness-Engineering/
 Design decisions worth stealing:
 
 - **Host-agnostic by contract.** The governance core is conventions + artifacts (constitution, role discipline, docs tree, git flow); any agent host providing dispatch, subagents, blocking hooks, MCP and skills can carry it. ZCode is the first fully validated adapter. The mainstream hosts (Claude Code, Kimi Code, Codex, OpenCode, Pi Agent) follow a documented 4-step adaptation discipline ([`docs/16 §2`](docs/16-host-agnostic-installer.md)); ready-to-use adapter packages for all five ship in [`templates/adapters/`](templates/adapters/) ([`docs/18`](docs/18-host-adapters.md)), with on-machine installation checks left as the first-install step.
-- **Single source of truth + one-command distribution.** `templates/` is canonical; `sync-harness.mjs --apply` deploys to the user domain and reports drift (it deliberately never writes the executed hook copies; an AI must not be able to swap the running guard).
+- **Single source of truth + one-command distribution.** `templates/` is canonical; `sync-harness.mjs --apply` deploys to the user domain and reports drift (it deliberately never writes the executed hook copies; an AI must not be able to swap the running guard). The merge gate's eight-file runtime set is released atomically into the location named by the machine config `harness_repo`.
 - **Graceful degradation.** Every component is optional with a documented workflow adaptation: full / core-plus / minimal profiles; the probe classifies your machine and emits an `adaptation-plan.md`.
 - **Security rails baked in.** API keys never touch disk or agent transcripts; elevated scripts require a `--rehearse` dry-run first; hooks registration stays in human hands; the constitution (AGENTS.md) is agent-rendered exactly once at install via a Q&A with defaults (human reviews the rendered file before it is committed) and human-only afterwards; installer outputs auto-redirect out of git work trees.
 - **Ops-hardened on Windows.** ASCII-only batch files (ANSI codepage quirk), `chcp 65001` for non-ASCII usernames, UTF-8 service env (GBK crash lesson), process-name-whitelist kills, model `config.json` sentinels.

@@ -5046,7 +5046,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path data-graph-role="automatic-crossover-underlay" d="M 968 348 L 1044 348" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="worktree" data-edge-to="gates" data-edge-label="diff 快照" data-edge-key="6" data-edge-id="worktree-gates" data-composition-points="968,348;1044,348" data-composition-crossover="halo" data-composition-independent="true" d="M 968 348 L 1044 348" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
-        <path data-edge-from="gates" data-edge-to="human" data-edge-label="全绿自治合并 · 不全绿人决" data-edge-key="7" data-edge-id="gates-human" data-composition-points="1142,310;1142,48;120,48;120,310" d="M 1142 310 L 1142 56 Q 1142 48 1134 48 L 128 48 Q 120 48 120 56 L 120 310" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="gates" data-edge-to="human" data-edge-label="全绿自治合并 · 不全绿或不可判定人决" data-edge-key="7" data-edge-id="gates-human" data-composition-points="1142,310;1142,48;120,48;120,310" d="M 1142 310 L 1142 56 Q 1142 48 1134 48 L 128 48 Q 120 48 120 56 L 120 310" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g data-graph-role="automatic-crossover" style="--step:8">
           <path data-graph-role="automatic-crossover-underlay" d="M 616 310 L 616 164" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="roles" data-edge-to="obsidian" data-edge-label="知识草稿沉淀" data-edge-key="8" data-edge-id="roles-obsidian" data-composition-points="616,310;616,164" data-composition-crossover="halo" data-composition-independent="true" d="M 616 310 L 616 164" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
@@ -5116,8 +5116,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="876" y="362" class="t-muted" font-size="9" text-anchor="middle">一票一分支 feat/&lt;slug&gt;</text>
         </g>
 
-        <g id="node-gates" data-node-id="gates" data-node-label="L1–L4 门禁 + 度量" tabindex="0" role="button" aria-label="聚焦L1–L4 门禁 + 度量，审查 · QA · 红队 · pre-merge 断言, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="审查 · QA · 红队 · pre-merge 断言" data-node-context="架构组件">
-          <title>L1–L4 门禁 + 度量 · 审查 · QA · 红队 · pre-merge 断言 · 架构组件</title>
+        <g id="node-gates" data-node-id="gates" data-node-label="L1–L4 门禁 + 度量" tabindex="0" role="button" aria-label="聚焦L1–L4 门禁 + 度量，审查 · QA · 红队 · pre-merge · verdict 新鲜度, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="审查 · QA · 红队 · pre-merge · verdict 新鲜度" data-node-context="架构组件">
+          <title>L1–L4 门禁 + 度量 · 审查 · QA · 红队 · pre-merge · verdict 新鲜度 · 架构组件</title>
           <rect x="1044" y="310" width="196" height="76" rx="6" class="c-mask"/>
           <rect x="1044" y="310" width="196" height="76" rx="6" class="c-security" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1050 316) scale(0.6875)">
@@ -5125,7 +5125,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="1142" y="346" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">L1–L4 门禁 + 度量</text>
-        <text data-detail="context" x="1142" y="362" class="t-muted" font-size="9" text-anchor="middle">审查 · QA · 红队 · pre-merge 断言</text>
+        <text data-detail="context" x="1142" y="362" class="t-muted" font-size="6.9" text-anchor="middle">审查 · QA · 红队 · pre-merge · verdict 新鲜度</text>
         </g>
 
         <g id="node-constitution" data-node-id="constitution" data-node-label="宪法与红线" tabindex="0" role="button" aria-label="聚焦宪法与红线，零参数 · 全项目恒等, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="零参数 · 全项目恒等" data-node-tag="人写" data-node-context="架构组件">
@@ -5245,9 +5245,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="979.4" y="328" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
           <text x="1006" y="338" class="t-edge-default" font-size="8" text-anchor="middle">diff 快照</text>
         </g>
-        <g data-detail="context" data-edge-from="gates" data-edge-to="human" data-edge-label="全绿自治合并 · 不全绿人决" data-edge-key="7" data-edge-id="gates-human">
-          <rect x="566" y="28" width="130" height="14" rx="3" class="c-mask"/>
-          <text x="631" y="38" class="t-edge-emphasis" font-size="8" text-anchor="middle">全绿自治合并 · 不全绿人决</text>
+        <g data-detail="context" data-edge-from="gates" data-edge-to="human" data-edge-label="全绿自治合并 · 不全绿或不可判定人决" data-edge-key="7" data-edge-id="gates-human">
+          <rect x="542" y="28" width="178" height="14" rx="3" class="c-mask"/>
+          <text x="631" y="38" class="t-edge-emphasis" font-size="8" text-anchor="middle">全绿自治合并 · 不全绿或不可判定人决</text>
         </g>
         <g data-detail="context" data-edge-from="roles" data-edge-to="obsidian" data-edge-label="知识草稿沉淀" data-edge-key="8" data-edge-id="roles-obsidian">
           <rect x="582.2" y="290" width="67.6" height="14" rx="3" class="c-mask"/>
@@ -5488,8 +5488,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>人闸集中两端：需求/设计确认 + 终验收</li>
-          <li>中间链路门全绿自动执行，auto-merge 留痕可事后复核</li>
-          <li>门不全绿、宪法/发布/凭据类操作——永久人闸</li>
+          <li>中间链路门全绿自动执行，auto-merge 留痕可事后复核；pass 报告带 verdict 身份块</li>
+          <li>门不全绿或不可判定（UNVERIFIABLE）、宪法/发布/凭据类操作——永久人闸</li>
         </ul>
       </div>
 

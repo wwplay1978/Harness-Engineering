@@ -80,6 +80,7 @@
 | [../templates/tools/stats2/](../templates/tools/stats2/) | 效能统计实现模块（采集/挖矿/校验/report/verify/lifecycle） | 随 `harness-stats.mjs` 就位（同上分发） |
 | [../templates/tools/harness-stats.mjs](../templates/tools/harness-stats.mjs) | 效能统计 CLI 入口（契约验证器+采集；Node ≥22.16 原生 sqlite） | `~/.agents/harness-stats/` 事件仓（本地） |
 | [../templates/tools/b3-redact-check.mjs](../templates/tools/b3-redact-check.mjs) | 公开路径脱敏检测器（B3：盘符/根路径/真实用户名——发布对账门） | 发布流程消费（相对名+cwd 调用） |
+| [../templates/tools/](../templates/tools/) | 合并门运行时集合（八件原子发布：`pre-merge-check.mjs`＋`verdict-identity-core`／`verdict-workspace-identity`／`redteam-report-binding`／`redteam-finding-schema`／`redteam-finding-adjudication` 五个同目录模块＋`b3-redact-check.mjs`＋身份 CLI `verdict-identity.mjs`） | 机器配置 `harness_repo` 下的 `templates/tools/`（`sync-harness.mjs` 原子发布，见 07 迁移手册） |
 
 ## 作用域约定（重要）
 

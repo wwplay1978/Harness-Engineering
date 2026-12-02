@@ -182,7 +182,7 @@
       "col": 2,
       "type": "security",
       "label": "code-reviewer",
-      "sublabel": "对照 spec · 门禁1",
+      "sublabel": "对照 spec · verdict 身份块",
       "height": 42,
       "width": 155
     },
@@ -192,7 +192,7 @@
       "col": 3,
       "type": "security",
       "label": "qa-tester",
-      "sublabel": "边界回归 · 门禁2",
+      "sublabel": "边界回归 · begin/end 身份",
       "width": 155,
       "height": 42
     },
@@ -212,7 +212,7 @@
       "col": 4,
       "type": "security",
       "label": "red-teamer",
-      "sublabel": "七攻击面 · full/fast/skip",
+      "sublabel": "七攻击面 · finding 块",
       "height": 42,
       "width": 155
     },
@@ -222,7 +222,7 @@
       "col": 5,
       "type": "security",
       "label": "pre-merge-check",
-      "sublabel": "门 A–E·P 断言",
+      "sublabel": "门 A–E·P · verdict 新鲜度",
       "height": 42,
       "width": 155
     },
@@ -296,7 +296,7 @@
       "id": "redteam-premerge",
       "from": "redteam",
       "to": "premerge",
-      "label": "攻击结论",
+      "label": "红队报告",
       "role": "main"
     },
     {
@@ -341,7 +341,7 @@
       "id": "premerge-human",
       "from": "premerge",
       "to": "human",
-      "label": "门不全绿",
+      "label": "不全绿 / 不可判定",
       "role": "error"
     },
     {
@@ -431,15 +431,16 @@
       "dot": "rose",
       "title": "双门禁 + 对抗审查",
       "items": [
-        "red-teamer 双门：P0 皆回退整改",
-        "pre-merge 断言 A–E·P 把守合并"
+        "red-teamer 双门：按票 full/fast/skip，报告带 finding 证据块，P0 皆回退整改",
+        "pre-merge：断言 A–E·P ＋ 报告机器检查 ＋ verdict 新鲜度",
+        "不可判定即停链转人；过期须重生成 verdict"
       ]
     },
     {
       "dot": "emerald",
       "title": "自治合并 + 知识飞轮",
       "items": [
-        "门全绿 auto-merge 留痕；不全绿必须人",
+        "门全绿 auto-merge 留痕；不全绿或不可判定必须人",
         "archiver 双路径触发，沉淀回灌下票"
       ]
     }
