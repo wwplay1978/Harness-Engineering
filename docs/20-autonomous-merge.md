@@ -32,6 +32,7 @@
 - **时序**：planner 产出 spec r1 → **方案红队攻击**（自动环节，不增加人闸）→ planner 吸收 P0/P1 修订升版（r1→r2，修订说明列吸收项，沿用三段链修订号语义）→ **人终确认**（spec + 攻击报告 + 修订对照一并看）→ tickets 拆解 → 自治链启动。人可选先做 5 分钟方向粗筛（时间盒对冲既有惯例）；终确认即设计门本体——与 §2 两端人闸嵌合。**派发主语=main agent**（r5 澄清：与流水线所有角色同构；red-teamer 零派发——子代理不可再派子代理，多路并行由 main agent 编排，见角色文件约束节）。
 - **定级**：planner 对每个 spec 标 `spec-redteam: full / fast / skip`——**默认 full**（派 red-teamer 子代理攻方案：隐含假设/遗漏依赖/边界/一致性/规格完备性"能否直接开工"）；fast=main agent 按攻击清单自查；skip=琐碎修正票（纯文案/单行修复）。架构级/新机制/跨模块 spec **强制 full**。
 - **输出**：`docs/reviews/<slug>-spec-redteam.md`（P0–P3 分级 + 证据 + 修复建议）；P0/P1 必须吸收后方可终确认；P2/P3 可挂起留档。
+- **报告的机器检查（fail-closed）**：`templates/tools/pre-merge-check.mjs` 在合并前对本票的方案门报告做机器检查（spec `redteam-finding-evidence-contract` §5.7–§5.9）：级别声明（`spec-redteam: full / fast / skip`）、工件绑定（ticket 记录或调用参数里的 `路径@sha256`；方案门没有「规范路径加 FRESH 身份」这一级，没有显式绑定即 `artifact-unbound`）、三层形状检查与统计校验。**四类失败 `shape-invalid`、`evidence-incomplete`、`stats-mismatch`、`artifact-unbound`，以及检查器自身异常，都使该红队门 `UNVERIFIABLE`**：脚本输出 `[FAIL] 红队门 <类> UNVERIFIABLE <体>`、非零退出、停链转人工（修报告或补绑定后重跑）——证据不足不是通过，也不是 finding 成立，而是不可判定。skip 声明没有工件（`skip-declared`；缺理由文本只告警 `skip-reason-missing`）。未验证的安全/数据 P0 声称在 `p0-claim-triage` 未启用时仍只告警（`p0-claims=k`），不影响 auto-merge、不签发返工令；安全/数据正式 P0 的永久人闸与人可覆写留痕不变。合并门报告受同一套检查（§3 门 3）。
 - **与合并前红队的分工**（5a 步不变）：方案红队攻"方案可靠性"（假设/遗漏/一致性），合并前红队攻"实现与方案的偏差 + 实现层风险"（边界/并发/安全/性能）——两次攻击面刻意错开，防同面重复放行。
 - **成本与重试**：自治链内的自动环节；同一 spec 的红队 attempt≥2 换攻击面重攻（盲审换面原则），>2 转人工；不为 red-teamer 造 rerun 变体（简单优先，模型路由不扩）。
 - **有效性判据**（对齐 red-teamer 既有判据）：首单至少产出 1 条 planner 与人粗筛均未覆盖的有证据风险；连续 3 单零产出 → 降级为按需角色并回检定级是否过松。
@@ -42,7 +43,10 @@
 
 1. code-reviewer **pass** 报告落盘在档（`docs/reviews/<slug>-r<n>-review.md`，非转述）。
 2. QA **pass** + 测试增量快审 **pass**（`<slug>-tests-review.md`）。
-3. red-team 定级非阻断：full/fast 出报告且无 P0 返工令；skip 级别限琐碎票（planner 定级，规则不变）。
+3. red-team 定级非阻断：full/fast 出报告且无 P0 返工令；skip 级别限琐碎票（planner 定级，规则不变）。**报告的机器检查 fail-closed**（方案门 `spec-redteam` 与合并门 `redteam` 各至多一份，§2.5）：full/fast 须有已绑定的报告且机器检查通过——`shape-invalid`、`evidence-incomplete`、`stats-mismatch`、`artifact-unbound` 四类失败与检查器自身异常使该红队门 `UNVERIFIABLE`（pre-merge 脚本输出 `[FAIL] 红队门 <类> UNVERIFIABLE <体>`、非零退出、停链转人工）；skip 须有可解析的声明（`skip-declared`；缺理由文本只告警 `skip-reason-missing`）。未验证的安全/数据 P0 声称在 `p0-claim-triage` 未启用时仍只告警，不影响 auto-merge；安全/数据正式 P0 的永久人闸与人可覆写留痕不变。
+
+   **verdict 新鲜度（fail-closed；spec `verdict-identity-freshness` r9 §5.11–§5.15、§7.3、§9–§10、§14-2；票 `verdict-fail-closed-gate-contract`）**：门 1–3 的各 pass 报告带 `verdict-identity/v1` 身份块。pre-merge 脚本对约定名报告（`<slug>-r<n>-review.md`、`<slug>-tests-review.md`、`<slug>-qa.md`、`<slug>-redteam.md`）做新鲜度诊断，诊断不是 `FRESH` 即阻断合并——输出 `[FAIL] verdict <类型> <status> …`、非零退出：`UNVERIFIABLE-*` 停链转人工（不可判定，不得当作通过；检查器异常与不可判定同此处置）；`STALE-*` 须重新生成 verdict 后才可继续；`FRESH-FEATURE-SNAPSHOT`（main 前进且不相交，附 `MERGE-RESULT-UNVERIFIED`）合并前须取得 merge-result verdict（身份四项：main tip、候选 head、合并树 OID、双 parent）。无身份块的旧报告按 `UNVERIFIABLE-NO-IDENTITY` 停链，不追溯补写（补写等于伪造）。pre-merge 自身的 verdict（落盘 log 的身份头）同样阻断：实际执行的工具文件不是运行检出里已提交的那一份（工具未钉住）、或生成不完整（生成时状态不是 `SANDWICH-OK`）即停链转人工；对上一轮 pre-merge 记录的比较只告警，不阻断。
+
 4. **pre-merge 断言脚本全绿**（新增 `templates/tools/pre-merge-check.mjs`，自动合并前必跑）：
    - `git diff main...feat/<slug> -- docs/specs/ docs/tickets/` 为空（spec/tickets 未被票内偷改）；
    - 本单时间窗 main 直提白名单逐条对照（chore: archive* / docs: spec* / docs: agents* 三类 + 第四类 authorization 尾注）——**时间窗锚点（r3 定义）：自上一 merge commit（`git log --merges -1 --format=%H`）以来的 main 直提**；
@@ -64,7 +68,7 @@
 ## 4. 自动提交与推送
 
 - **提交**：现行已大多自动（spec 入 main、developer/QA 的分支提交、archiver 归档提交）——本票无变化，仅明确化。
-- **合并**：gates 全绿 → main agent 执行 `git merge --no-ff feat/<slug>`，commit message 尾注 `auto-merge: gates green <gate 摘要>`（审计痕迹，人事后可 grep 全量复核）。
+- **合并**：gates 全绿 → main agent 执行 `git merge --no-ff feat/<slug>`，commit message 尾注 `auto-merge: gates green <gate 摘要>`（审计痕迹，人事后可 grep 全量复核）。门 1–3 的 verdict 新鲜度阻断（§3）未清除时 gates 不全绿，不得合并。
 - **推送**：**自动 push 白名单键（r5，盲审 P2-4）**：项目级配置须含人显式配置的 `auto_push_remote`（默认**无此键=不自动 push**，自治链只本地合并留痕）——键值=允许自动 push 的 remote 名/URL；另 pre-merge 脚本内置已知公开仓 URL **禁止列表**（Harness-Engineering 发布仓等）作双保险；**公开仓/发布流程永不自动 push**（08 发布纪律与机器锚点扫描照旧人执）。
 
 ## 5. 暂停、检查点与回退
